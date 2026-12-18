@@ -1,25 +1,36 @@
 
 <footer class="site-footer">
-  <p>
-    &copy; <%= new Date().getFullYear() %>
-    <%= profile.full_name || 'Innocent' %>.
-    All rights reserved.
-  </p>
-  <div class="social-links">
-    <% if (profile.facebook) { %>
-      <a href="<%= profile.facebook %>" target="_blank"
-         rel="noopener noreferrer">Facebook</a>
-    <% } %>
-    <% if (profile.instagram) { %>
-      <a href="<%= profile.instagram %>" target="_blank"
-         rel="noopener noreferrer">Instagram</a>
-    <% } %>
-    <% if (profile.linkedin) { %>
-      <a href="<%= profile.linkedin %>" target="_blank"
-         rel="noopener noreferrer">LinkedIn</a>
-    <% } %>
+  <div class="footer-content">
+    <h2><%= profile.site_name || 'INNOCENT' %></h2>
+    <p>
+      <%= profile.tagline || 'My journey, vision and achievements.' %>
+    </p>
+
+    <div class="social-links">
+      <% if (profile.facebook) { %>
+        <a href="<%= profile.facebook %>"
+          target="_blank" rel="noopener noreferrer">Facebook</a>
+      <% } %>
+
+      <% if (profile.instagram) { %>
+        <a href="<%= profile.instagram %>"
+          target="_blank" rel="noopener noreferrer">Instagram</a>
+      <% } %>
+
+      <% if (profile.linkedin) { %>
+        <a href="<%= profile.linkedin %>"
+          target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <% } %>
+    </div>
+
+    <p>
+      &copy; <%= new Date().getFullYear() %>
+      <%= profile.full_name || 'Innocent' %>.
+      All rights reserved.
+    </p>
   </div>
 </footer>
+
 <script src="/js/main.js" defer></script>
 </body>
 </html>
