@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Manage Personal Profile</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+<main class="admin-container">
+  <a href="/admin/dashboard">← Dashboard</a>
+  <h1>Manage Personal Profile</h1>
+
+  <form class="admin-form" action="/admin/profile" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <label>Website Name</label>
+    <input name="site_name" value="<%= profile.site_name || '' %>"
+      maxlength="150">
+
+    <label>Your Full Name</label>
+    <input name="full_name" value="<%= profile.full_name || '' %>"
+      maxlength="150">
+
+    <label>Professional Tagline</label>
+    <input name="tagline" value="<%= profile.tagline || '' %>"
+      maxlength="255">
+
+    <label>Biography</label>
+    <textarea name="biography" rows="12"><%= profile.biography || '' %></textarea>
+
+    <label>Professional Email</label>
+    <input type="email" name="email" value="<%= profile.email || '' %>">
+
+    <label>Telephone</label>
+    <input name="phone" value="<%= profile.phone || '' %>">
+
+    <label>Location</label>
+    <input name="location" value="<%= profile.location || '' %>">
+
+    <label>Facebook URL</label>
+    <input type="url" name="facebook" value="<%= profile.facebook || '' %>">
+
+    <label>Instagram URL</label>
+    <input type="url" name="instagram" value="<%= profile.instagram || '' %>">
+
+    <label>LinkedIn URL</label>
+    <input type="url" name="linkedin" value="<%= profile.linkedin || '' %>">
+
+    <label>Profile Image URL</label>
+    <input type="url" name="profile_image"
+      value="<%= profile.profile_image || '' %>"
+      placeholder="Cloudinary image URL">
+
+    <button class="button-primary">Save Profile</button>
+  </form>
+</main>
+</body>
+</html>
