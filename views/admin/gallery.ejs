@@ -1,40 +1,79 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Photo Gallery Management</title>
+
 <link rel="stylesheet" href="/css/style.css">
+
 </head>
+
 <body class="admin-body">
+
 <main class="admin-container">
-  <a href="/admin/dashboard">← Dashboard</a>
-  <h1>Manage Gallery</h1>
 
-  <form class="admin-form" method="POST"
-    action="/admin/gallery" enctype="multipart/form-data">
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<a href="/admin/dashboard">← Dashboard</a>
 
-    <label>Choose Photograph</label>
-    <input type="file" name="image"
-      accept="image/jpeg,image/png,image/webp" required>
+<h1>Manage Gallery</h1>
 
-    <label>Image Description</label>
-    <input name="description" maxlength="255">
+<form class="admin-form" method="POST"
+action="/admin/gallery" enctype="multipart/form-data">
 
-    <button class="button-primary">Upload Photograph</button>
-  </form>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-  <div class="gallery-grid">
-    <% media.forEach(item => { %>
-      <figure class="gallery-item">
-        <img src="<%= item.url %>" alt="<%= item.description || 'Gallery photo' %>">
-        <figcaption><%= item.description || '' %></figcaption>
-      </figure>
-    <% }) %>
-  </div>
+<label>Choose Photograph</label>
+
+<input type="file" name="image"
+accept="image/jpeg,image/png,image/webp" required>
+
+<label>Image Description</label>
+
+<input name="description" maxlength="255">
+
+<button class="button-primary">Upload Photograph</button>
+
+</form>
+
+<div class="gallery-grid">
+
+<% if (media.length === 0) { %>
+
+<p>No photographs have been uploaded yet.</p>
+
+<% } %>
+
+<% media.forEach(item => { %>
+
+<figure class="gallery-item">
+
+<img src="<%= item.url %>" alt="<%= item.description || 'Gallery photo' %>">
+
+<figcaption><%= item.description || '' %></figcaption>
+
+<form method="POST"
+action="/admin/gallery/<%= item.id %>/delete"
+onsubmit="return confirm('Are you sure you want to permanently delete this photograph?');">
+
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+<button type="submit" class="button-primary">
+Delete Photograph
+</button>
+
+</form>
+
+</figure>
+
+<% }) %>
+
+</div>
+
 </main>
+
 </body>
+
 </html>
