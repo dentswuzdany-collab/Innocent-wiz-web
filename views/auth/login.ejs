@@ -2,54 +2,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex,nofollow">
-  <title>Administrator Login | Innocent</title>
-  <link rel="stylesheet" href="/css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Administrator Login</title>
+<link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
+<body class="auth-body">
+<main class="auth-card">
+  <p class="eyebrow">PRIVATE ADMINISTRATION</p>
+  <h1>Welcome Back</h1>
+  <p>Sign in to manage your official website.</p>
 
-  <main class="auth-container">
-    <section class="auth-card">
+  <% if (error) { %>
+    <p class="error-message"><%= error %></p>
+  <% } %>
 
-      <h1>Administrator Login</h1>
-      <p>Sign in to manage your professional website.</p>
+  <form method="POST" action="/admin/login">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-      <% if (error) { %>
-        <p class="error-message"><%= error %></p>
-      <% } %>
+    <label>Email Address</label>
+    <input type="email" name="email"
+      autocomplete="username" required>
 
-      <form action="/admin/login" method="POST">
+    <label>Password</label>
+    <input type="password" name="password"
+      autocomplete="current-password" required>
 
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="button-primary">Sign In</button>
+  </form>
 
-        <label for="email">Email Address</label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          autocomplete="username"
-          required
-        >
-
-        <label for="password">Password</label>
-        <input
-          type="password"
-          id="password"
-          name="password"
-          autocomplete="current-password"
-          required
-        >
-
-        <button type="submit">Sign In</button>
-
-      </form>
-
-      <a href="/">Return to Website</a>
-
-    </section>
-  </main>
-
+  <a href="/">Return to Public Website</a>
+</main>
 </body>
 </html>
