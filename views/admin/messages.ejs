@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Visitor Messages</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+<main class="admin-container">
+  <a href="/admin/dashboard">← Dashboard</a>
+  <h1>Visitor Messages</h1>
+
+  <% if (!messages.length) { %>
+    <p>You have no messages yet.</p>
+  <% } %>
+
+  <% messages.forEach(message => { %>
+    <article class="message-card">
+      <h3><%= message.subject || 'No subject' %></h3>
+      <p><strong>From:</strong> <%= message.name %></p>
+      <p><strong>Email:</strong> <%= message.email %></p>
+      <p><%= message.message %></p>
+      <p><%= new Date(message.created_at).toLocaleString() %></p>
+      <p><strong>Status:</strong> <%= message.is_read ? 'Read' : 'Unread' %></p>
+
+      <a href="mailto:<%= encodeURIComponent(message.email) %>">
+        Reply by Email
+      </a>
+
+      <form method="POST" action="/admin/messages/<%= message.id %>/read">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button>Mark as Read</button>
+      </form>
+
+      <form method="POST" action="/admin/messages/<%= message.id %>/delete"
+        onsubmit="return confirm('Delete this message?')">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="delete-button">Delete Message</button>
+      </form>
+    </article>
+  <% }) %>
+</main>
+</body>
+</html>
