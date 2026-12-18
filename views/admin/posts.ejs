@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Manage Content</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+<main class="admin-container">
+  <a href="/admin/dashboard">← Dashboard</a>
+  <h1>Manage Website Content</h1>
+
+  <a class="button-primary" href="/admin/posts/new">+ Create New Content</a>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% posts.forEach(post => { %>
+          <tr>
+            <td><%= post.title %></td>
+            <td><%= post.category %></td>
+            <td><%= post.status %></td>
+            <td>
+              <a href="/admin/posts/<%= post.id %>/edit">Edit</a>
+              <% if (post.status === 'published') { %>
+                <a href="/posts/<%= encodeURIComponent(post.slug) %>"
+                   target="_blank">View</a>
+              <% } %>
+              <form action="/admin/posts/<%= post.id %>/delete"
+                    method="POST"
+                    onsubmit="return confirm('Delete this content permanently?')">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="delete-button">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>
