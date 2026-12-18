@@ -1,0 +1,50 @@
+
+<%- include('../partials/header', { title: 'Contact Me | ' + (profile.full_name || 'Innocent') }) %>
+
+<main class="page-container">
+  <section class="page-heading">
+    <p class="eyebrow">LET'S CONNECT</p>
+    <h1>Contact Me</h1>
+    <p>Send me a message through this official website.</p>
+  </section>
+
+  <% if (success) { %>
+    <p class="success-message">Your message has been received successfully.</p>
+  <% } %>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <p class="error-message"><%= error %></p>
+  <% } %>
+
+  <form class="contact-form" action="/contact" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="honeypot" aria-hidden="true">
+      <label>Leave this field empty
+        <input name="website" tabindex="-1" autocomplete="off">
+      </label>
+    </div>
+
+    <label for="name">Your Name</label>
+    <input id="name" name="name" maxlength="150" required>
+
+    <label for="email">Your Email</label>
+    <input id="email" type="email" name="email"
+      maxlength="255" required>
+
+    <label for="subject">Subject</label>
+    <input id="subject" name="subject" maxlength="255">
+
+    <label for="message">Your Message</label>
+    <textarea id="message" name="message"
+      minlength="10" maxlength="5000" required></textarea>
+
+    <button type="submit" class="button-primary">Send Message</button>
+  </form>
+
+  <% if (profile.email) { %>
+    <p>Direct email: <a href="mailto:<%= profile.email %>"><%= profile.email %></a></p>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>
