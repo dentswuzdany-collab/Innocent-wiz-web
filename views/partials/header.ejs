@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="index,follow">
+<meta name="description" content="<%= profile.tagline || 'Official personal and professional website.' %>">
+<title><%= title || profile.site_name || 'Innocent | Official Website' %></title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">
+    <%= profile.site_name || 'INNOCENT' %>
+  </a>
+  <button class="menu-toggle" id="menuToggle"
+    aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <nav id="mainNav">
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="/history">History</a>
+    <a href="/education">Education</a>
+    <a href="/achievements">Achievements</a>
+    <a href="/projects">Projects</a>
+    <a href="/updates">Updates</a>
+    <a href="/gallery">Gallery</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</header>
+</body>
