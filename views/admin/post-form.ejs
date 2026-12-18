@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Content Editor</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+<main class="admin-container">
+  <a href="/admin/posts">← Back to Content</a>
+  <h1><%= post ? 'Edit Content' : 'Create New Content' %></h1>
+
+  <form class="admin-form"
+    action="<%= post ? '/admin/posts/' + post.id + '/edit' : '/admin/posts' %>"
+    method="POST" enctype="multipart/form-data">
+
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <label>Content Title</label>
+    <input name="title" maxlength="255"
+      value="<%= post ? post.title : '' %>" required>
+
+    <label>Category</label>
+    <select name="category" required>
+      <% categories.forEach(category => { %>
+        <option value="<%= category %>"
+          <%= post && post.category === category ? 'selected' : '' %>>
+          <%= category.charAt(0).toUpperCase() + category.slice(1) %>
+        </option>
+      <% }) %>
+    </select>
+
+    <label>Full Description / Article</label>
+    <textarea name="content" rows="12" required><%= post ? post.content : '' %></textarea>
+
+    <label>Photograph (optional, JPG/PNG/WEBP, maximum 5MB)</label>
+    <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+
+    <% if (post && post.image_url) { %>
+      <img class="preview-image" src="<%= post.image_url %>" alt="Current image">
+    <% } %>
+
+    <label>Publication Status</label>
+    <select name="status">
+      <option value="draft"
+        <%= post && post.status === 'draft' ? 'selected' : '' %>>
+        Save as Draft
+      </option>
+      <option value="published"
+        <%= post && post.status === 'published' ? 'selected' : '' %>>
+        Publish
+      </option>
+    </select>
+
+    <button class="button-primary" type="submit">
+      <%= post ? 'Save Changes' : 'Save Content' %>
+    </button>
+  </form>
+</main>
+</body>
+</html>
