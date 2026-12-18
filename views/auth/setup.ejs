@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Initial Administrator Setup</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <main class="auth-container">
+    <section class="auth-card">
+
+      <h1>Create Administrator Account</h1>
+      <p>This is the initial setup for your private website dashboard.</p>
+
+      <% if (error) { %>
+        <p class="error-message"><%= error %></p>
+      <% } %>
+
+      <form action="/admin/setup" method="POST">
+
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <label for="setupKey">Private Setup Key</label>
+        <input
+          type="password"
+          id="setupKey"
+          name="setupKey"
+          required
+        >
+
+        <label for="email">Administrator Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          autocomplete="username"
+          required
+        >
+
+        <label for="password">Create Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          minlength="12"
+          maxlength="72"
+          autocomplete="new-password"
+          required
+        >
+
+        <button type="submit">Create Administrator</button>
+
+      </form>
+
+    </section>
+  </main>
+
+</body>
+</html>
