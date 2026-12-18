@@ -1,0 +1,30 @@
+
+<%- include('../partials/header', { title: 'About Me | ' + (profile.full_name || 'Innocent') }) %>
+
+<main class="page-container">
+  <section class="page-heading">
+    <p class="eyebrow">GET TO KNOW ME</p>
+    <h1>About Me</h1>
+    <p><%= profile.tagline || 'My background, values and ambitions.' %></p>
+  </section>
+
+  <% if (profile.profile_image) { %>
+    <img class="about-image" src="<%= profile.profile_image %>"
+      alt="Portrait of <%= profile.full_name || 'Innocent' %>">
+  <% } %>
+
+  <article class="article-body">
+    <h2><%= profile.full_name || 'My Biography' %></h2>
+    <p><%= profile.biography || 'My biography will be published here.' %></p>
+    <p><%= profile.location || '' %></p>
+  </article>
+
+  <div class="feature-grid">
+    <a class="feature-card" href="/history">Explore My History</a>
+    <a class="feature-card" href="/education">Explore My Education</a>
+    <a class="feature-card" href="/achievements">View Achievements</a>
+    <a class="feature-card" href="/projects">View Projects</a>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
