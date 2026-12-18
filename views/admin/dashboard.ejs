@@ -3,77 +3,72 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Admin Dashboard | Innocent</title>
+  <title>Admin Dashboard</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
+<body class="admin-body">
 
-  <header class="admin-header">
-    <h1>My Website Control Panel</h1>
-    <p>Welcome, <%= adminEmail %></p>
+<header class="admin-topbar">
+  <a href="/admin/dashboard">INNOCENT ADMIN</a>
+  <span><%= adminEmail %></span>
+  <form action="/admin/logout" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="logout-button">Log Out</button>
+  </form>
+</header>
 
-    <form action="/admin/logout" method="POST">
-      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <button type="submit">Log Out</button>
-    </form>
-  </header>
+<main class="admin-container">
+  <div class="admin-welcome">
+    <p class="eyebrow">PRIVATE CONTROL CENTRE</p>
+    <h1>Welcome Back</h1>
+    <p>Manage your professional website from one place.</p>
+  </div>
 
-  <main class="dashboard-container">
-
-    <h2>Administrator Dashboard</h2>
-    <p>Manage your professional online presence from one place.</p>
-
-    <div class="dashboard-grid">
-
-      <a href="/admin/dashboard">
-        <h3>Website Overview</h3>
-        <p>Manage your website.</p>
-      </a>
-
-      <a href="/admin/dashboard">
-        <h3>Biography & History</h3>
-        <p>Manage your personal information.</p>
-      </a>
-
-      <a href="/admin/dashboard">
-        <h3>Education</h3>
-        <p>Manage academic information.</p>
-      </a>
-
-      <a href="/admin/dashboard">
-        <h3>Achievements</h3>
-        <p>Manage your accomplishments.</p>
-      </a>
-
-      <a href="/admin/dashboard">
-        <h3>Projects</h3>
-        <p>Manage your professional projects.</p>
-      </a>
-
-      <a href="/admin/dashboard">
-        <h3>Updates</h3>
-        <p>Publish new updates and announcements.</p>
-      </a>
-
-      <a href="/admin/dashboard">
-        <h3>Gallery</h3>
-        <p>Manage your photographs.</p>
-      </a>
-
-      <a href="/admin/dashboard">
-        <h3>Messages</h3>
-        <p>Manage messages from visitors.</p>
-      </a>
-
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Total Content</span>
+      <strong><%= postCount %></strong>
     </div>
+    <div class="stat-card">
+      <span>Unread Messages</span>
+      <strong><%= unreadMessages %></strong>
+    </div>
+    <div class="stat-card">
+      <span>Gallery Images</span>
+      <strong><%= imageCount %></strong>
+    </div>
+  </div>
 
-    <p class="dashboard-note">
-      Content management tools will be activated in the next development stage.
-    </p>
+  <h2>Website Management</h2>
 
-  </main>
-
+  <div class="dashboard-grid">
+    <a class="dashboard-card" href="/admin/posts">
+      <span>01</span><h3>Content Manager</h3>
+      <p>Create and manage all website content.</p>
+    </a>
+    <a class="dashboard-card" href="/admin/profile">
+      <span>02</span><h3>Personal Profile</h3>
+      <p>Edit your biography and contact information.</p>
+    </a>
+    <a class="dashboard-card" href="/admin/gallery">
+      <span>03</span><h3>Photo Gallery</h3>
+      <p>Upload and manage your photographs.</p>
+    </a>
+    <a class="dashboard-card" href="/admin/messages">
+      <span>04</span><h3>Visitor Messages</h3>
+      <p>Read and manage incoming enquiries.</p>
+    </a>
+    <a class="dashboard-card" href="/admin/password">
+      <span>05</span><h3>Security</h3>
+      <p>Change your administrator password.</p>
+    </a>
+    <a class="dashboard-card" href="/" target="_blank">
+      <span>06</span><h3>View Website</h3>
+      <p>Open your public website.</p>
+    </a>
+  </div>
+</main>
 </body>
 </html>
