@@ -1,0 +1,24 @@
+
+<%- include('../partials/header', { title: post.title + ' | ' + (profile.full_name || 'Innocent') }) %>
+
+<main class="page-container">
+  <article class="article-body">
+    <span class="category"><%= post.category %></span>
+    <h1><%= post.title %></h1>
+
+    <p class="article-date">
+      Published: <%= new Date(post.published_at || post.created_at).toLocaleDateString() %>
+    </p>
+
+    <% if (post.image_url) { %>
+      <img class="article-image" src="<%= post.image_url %>"
+        alt="<%= post.title %>">
+    <% } %>
+
+    <p class="article-content"><%= post.content %></p>
+
+    <a href="/updates">Back to Updates</a>
+  </article>
+</main>
+
+<%- include('../partials/footer') %>
