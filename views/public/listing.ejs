@@ -1,0 +1,46 @@
+
+<%- include('../partials/header', { title: title + ' | ' + (profile.full_name || 'Innocent') }) %>
+
+<main class="page-container">
+  <section class="page-heading">
+    <p class="eyebrow">MY WEBSITE</p>
+    <h1><%= title %></h1>
+    <p>Explore my published information and professional activities.</p>
+  </section>
+
+  <% if (gallery) { %>
+    <div class="gallery-grid">
+      <% gallery.forEach(item => { %>
+        <figure class="gallery-item">
+          <img src="<%= item.url %>"
+            alt="<%= item.description || 'Personal gallery photograph' %>"
+            loading="lazy">
+          <figcaption><%= item.description || '' %></figcaption>
+        </figure>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="content-grid">
+      <% if (posts.length === 0) { %>
+        <p>New information will be published here.</p>
+      <% } %>
+
+      <% posts.forEach(post => { %>
+        <article class="content-card">
+          <% if (post.image_url) { %>
+            <img src="<%= post.image_url %>"
+              alt="<%= post.title %>" loading="lazy">
+          <% } %>
+          <div class="card-body">
+            <span class="category"><%= post.category %></span>
+            <h2><%= post.title %></h2>
+            <p><%= post.content.slice(0, 180) %></p>
+            <a href="/posts/<%= encodeURIComponent(post.slug) %>">Read more</a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>
