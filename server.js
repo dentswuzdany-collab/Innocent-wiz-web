@@ -65,9 +65,13 @@ app.get("/health", async (req, res) => {
   }
 });
 
-app.get("/", (req, res) => {
-  res.send("Innocent Professional Website - Setup in progress.");
-});
+const authRoutes = require("./routes/auth");
+const adminRoutes = require("./routes/admin");
+const publicRoutes = require("./routes/public");
+
+app.use("/admin", authRoutes);
+app.use("/admin", adminRoutes);
+app.use("/", publicRoutes);
 
 const PORT = process.env.PORT || 10000;
 
