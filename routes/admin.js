@@ -326,6 +326,10 @@ router.post("/gallery", upload.single("image"), async (req, res) => {
 });
 
 // Change administrator password
+
+router.get("/password", (req, res) => {
+  res.render("admin/password");
+});
 router.post("/change-password", async (req, res) => {
   const current = String(req.body.currentPassword || "");
   const next = String(req.body.newPassword || "");
