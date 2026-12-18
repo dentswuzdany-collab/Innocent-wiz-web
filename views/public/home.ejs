@@ -1,71 +1,88 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<%- include('../partials/header', { title: (profile.full_name || 'Innocent') + ' | Official Website' }) %>
 
-  <title>Innocent | Official Personal Website</title>
+<main>
+  <section class="hero">
+    <% if (profile.profile_image) { %>
+      <img class="hero-image"
+        src="<%= profile.profile_image %>"
+        alt="Portrait of <%= profile.full_name || 'Innocent' %>">
+    <% } %>
 
-  <meta name="description"
-    content="Welcome to the official personal and professional website of Innocent. Explore biography, history, achievements, projects and updates.">
+    <p class="eyebrow">WELCOME TO MY OFFICIAL WEBSITE</p>
 
-  <meta name="robots" content="index,follow">
+    <h1>
+      <%= profile.full_name || 'INNOCENT' %>
+    </h1>
 
-  <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
+    <h2><%= profile.tagline || 'My Journey. My Vision. My Achievements.' %></h2>
 
-  <header class="public-header">
-    <h1>INNOCENT</h1>
+    <p>
+      <%= profile.biography || 'Explore my personal background, educational journey, achievements, projects and professional activities.' %>
+    </p>
 
-    <nav>
-      <a href="/">Home</a>
-      <a href="/about">About Me</a>
-      <a href="/history">My History</a>
-      <a href="/projects">Projects</a>
-      <a href="/updates">Updates</a>
-      <a href="/contact">Contact</a>
-    </nav>
-  </header>
+    <div class="hero-actions">
+      <a href="/about" class="button-primary">Discover My Story</a>
+      <a href="/contact" class="button-outline">Contact Me</a>
+    </div>
+  </section>
 
-  <main>
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">GET TO KNOW ME</p>
+      <h2>My Professional Journey</h2>
+    </div>
 
-    <section class="hero">
-      <h2>Welcome to My Official Website</h2>
+    <div class="feature-grid">
+      <a class="feature-card" href="/history">
+        <h3>My History</h3>
+        <p>Discover my personal journey and experiences.</p>
+      </a>
+      <a class="feature-card" href="/education">
+        <h3>Education</h3>
+        <p>Explore my academic background.</p>
+      </a>
+      <a class="feature-card" href="/achievements">
+        <h3>Achievements</h3>
+        <p>Discover my accomplishments.</p>
+      </a>
+      <a class="feature-card" href="/projects">
+        <h3>Projects</h3>
+        <p>Explore my ideas and professional work.</p>
+      </a>
+    </div>
+  </section>
 
-      <p>
-        Discover my personal journey, educational background,
-        achievements, projects and professional activities.
-      </p>
-
-      <a href="/about" class="primary-link">Discover More</a>
-    </section>
-
-    <section class="introduction">
-      <h2>About Me</h2>
-      <p>
-        This is my official personal website, where I share
-        my background, experiences, interests and achievements.
-      </p>
-    </section>
-
-    <section class="latest-updates">
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">WHAT'S NEW</p>
       <h2>Latest Updates</h2>
-      <p>My published updates will appear here.</p>
-    </section>
+    </div>
 
-    <section class="contact-section">
-      <h2>Get In Touch</h2>
-      <p>I welcome professional communication and enquiries.</p>
-      <a href="/contact">Contact Me</a>
-    </section>
+    <div class="content-grid">
+      <% posts.forEach(post => { %>
+        <article class="content-card">
+          <% if (post.image_url) { %>
+            <img src="<%= post.image_url %>" alt="<%= post.title %>">
+          <% } %>
+          <div class="card-body">
+            <span class="category"><%= post.category %></span>
+            <h3><%= post.title %></h3>
+            <p><%= post.content.slice(0, 150) %>...</p>
+            <a href="/posts/<%= encodeURIComponent(post.slug) %>">Read more</a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
 
-  </main>
+    <a href="/updates" class="button-outline">View All Updates</a>
+  </section>
 
-  <footer>
-    <p>&copy; <%= new Date().getFullYear() %> Innocent. All rights reserved.</p>
-  </footer>
+  <section class="contact-banner">
+    <h2>Let's Connect</h2>
+    <p>Have a question, opportunity or professional enquiry?</p>
+    <a href="/contact" class="button-primary">Get In Touch</a>
+  </section>
+</main>
 
-</body>
-</html>
+<%- include('../partials/footer') %>
