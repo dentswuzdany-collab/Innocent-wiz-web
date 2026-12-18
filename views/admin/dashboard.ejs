@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin Dashboard | Innocent</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <header class="admin-header">
+    <h1>My Website Control Panel</h1>
+    <p>Welcome, <%= adminEmail %></p>
+
+    <form action="/admin/logout" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit">Log Out</button>
+    </form>
+  </header>
+
+  <main class="dashboard-container">
+
+    <h2>Administrator Dashboard</h2>
+    <p>Manage your professional online presence from one place.</p>
+
+    <div class="dashboard-grid">
+
+      <a href="/admin/dashboard">
+        <h3>Website Overview</h3>
+        <p>Manage your website.</p>
+      </a>
+
+      <a href="/admin/dashboard">
+        <h3>Biography & History</h3>
+        <p>Manage your personal information.</p>
+      </a>
+
+      <a href="/admin/dashboard">
+        <h3>Education</h3>
+        <p>Manage academic information.</p>
+      </a>
+
+      <a href="/admin/dashboard">
+        <h3>Achievements</h3>
+        <p>Manage your accomplishments.</p>
+      </a>
+
+      <a href="/admin/dashboard">
+        <h3>Projects</h3>
+        <p>Manage your professional projects.</p>
+      </a>
+
+      <a href="/admin/dashboard">
+        <h3>Updates</h3>
+        <p>Publish new updates and announcements.</p>
+      </a>
+
+      <a href="/admin/dashboard">
+        <h3>Gallery</h3>
+        <p>Manage your photographs.</p>
+      </a>
+
+      <a href="/admin/dashboard">
+        <h3>Messages</h3>
+        <p>Manage messages from visitors.</p>
+      </a>
+
+    </div>
+
+    <p class="dashboard-note">
+      Content management tools will be activated in the next development stage.
+    </p>
+
+  </main>
+
+</body>
+</html>
