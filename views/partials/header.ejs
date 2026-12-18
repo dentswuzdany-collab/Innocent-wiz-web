@@ -3,19 +3,25 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow">
-<meta name="description" content="<%= profile.tagline || 'Official personal and professional website.' %>">
+<meta name="description"
+ content="<%= profile.tagline || 'Official personal and professional website.' %>">
+<meta name="theme-color" content="#101d33">
 <title><%= title || profile.site_name || 'Innocent | Official Website' %></title>
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+
 <header class="site-header">
   <a class="brand" href="/">
     <%= profile.site_name || 'INNOCENT' %>
   </a>
+
   <button class="menu-toggle" id="menuToggle"
-    aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    aria-label="Toggle navigation"
+    aria-expanded="false">☰</button>
+
   <nav id="mainNav">
     <a href="/">Home</a>
     <a href="/about">About</a>
