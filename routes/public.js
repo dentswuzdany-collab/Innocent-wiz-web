@@ -16,6 +16,7 @@ async function getProfile() {
   const result = await pool.query("SELECT * FROM settings");
 
   const profile = {};
+
   result.rows.forEach(row => {
     profile[row.setting_key] = row.setting_value;
   });
@@ -23,6 +24,7 @@ async function getProfile() {
   return profile;
 }
 
+// Make profile information available to public pages.
 router.use(async (req, res, next) => {
   try {
     res.locals.profile = await getProfile();
@@ -32,26 +34,39 @@ router.use(async (req, res, next) => {
   }
 });
 
-router.get("/", async (req, res) => {
-  const result = await pool.query(
-    `SELECT * FROM posts
-     WHERE status='published'
-     ORDER BY published_at DESC
-     LIMIT 6`
-  );
+// Homepage
+router.get("/", async (req, res, next) => {
+  try {
+    const result = await pool.query(`
+      SELECT * FROM posts
+      WHERE status = 'published'
+      ORDER BY published_at DESC
+      LIMIT 6
+    `);
 
-  res.render("public/home", { posts: result.rows });
+    res.render("public/home", {
+      posts: result.rows
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
+// About page
 router.get("/about", (req, res) => {
   res.render("public/about");
 });
 
+// Contact page
 router.get("/contact", (req, res) => {
-  res.render("public/contact", { success: false });
+  res.render("public/contact", {
+    success: false,
+    error: null
+  });
 });
 
-router.post("/contact", contactLimit, async (req, res) => {
+// Submit contact message
+router.post("/contact", contactLimit, async (req, res, next) => {
   try {
     const name = String(req.body.name || "").trim();
     const email = String(req.body.email || "").trim();
@@ -79,8 +94,8 @@ router.post("/contact", contactLimit, async (req, res) => {
     }
 
     await pool.query(
-      `INSERT INTO messages (name,email,subject,message)
-       VALUES ($1,$2,$3,$4)`,
+      `INSERT INTO messages (name, email, subject, message)
+       VALUES ($1, $2, $3, $4)`,
       [name, email, subject, message]
     );
 
@@ -88,156 +103,170 @@ router.post("/contact", contactLimit, async (req, res) => {
       success: true,
       error: null
     });
-
   } catch (error) {
-    console.error(error);
-    res.status(500).send("Unable to send your message.");
+    next(error);
   }
 });
 
-router.get("/history", async (req, res) => {
+// Reusable public listing helper.
+async function renderListing(res, title, category) {
   const result = await pool.query(
     `SELECT * FROM posts
-     WHERE status='published' AND category='history'
-     ORDER BY published_at DESC`
+     WHERE status = 'published' AND category = $1
+     ORDER BY published_at DESC`,
+    [category]
   );
 
-  res.render("public/listing", {
-    title: "My Personal History",
-    posts: result.rows
+  return res.render("public/listing", {
+    title,
+    posts: result.rows,
+    gallery: []
   });
-});
+}
 
-router.get("/education", async (req, res) => {
-  const result = await pool.query(
-    `SELECT * FROM posts
-     WHERE status='published' AND category='education'
-     ORDER BY published_at DESC`
-  );
-
-  res.render("public/listing", {
-    title: "Education",
-    posts: result.rows
-  });
-});
-
-router.get("/achievements", async (req, res) => {
-  const result = await pool.query(
-    `SELECT * FROM posts
-     WHERE status='published' AND category='achievement'
-     ORDER BY published_at DESC`
-  );
-
-  res.render("public/listing", {
-    title: "Achievements",
-    posts: result.rows
-  });
-});
-
-router.get("/projects", async (req, res) => {
-  const result = await pool.query(
-    `SELECT * FROM posts
-     WHERE status='published' AND category='project'
-     ORDER BY published_at DESC`
-  );
-
-  res.render("public/listing", {
-    title: "My Projects",
-    posts: result.rows
-  });
-});
-
-router.get("/updates", async (req, res) => {
-  const result = await pool.query(
-    `SELECT * FROM posts
-     WHERE status='published' AND category='update'
-     ORDER BY published_at DESC`
-  );
-
-  res.render("public/listing", {
-    title: "Latest Updates",
-    posts: result.rows
-  });
-});
-
-router.get("/posts/:slug", async (req, res) => {
-  const result = await pool.query(
-    `SELECT * FROM posts
-     WHERE slug=$1 AND status='published'`,
-    [req.params.slug]
-  );
-
-  if (!result.rows.length) {
-    return res.status(404).send("Article not found.");
+// History
+router.get("/history", async (req, res, next) => {
+  try {
+    await renderListing(res, "My Personal History", "history");
+  } catch (error) {
+    next(error);
   }
-
-  res.render("public/detail", {
-    post: result.rows[0]
-  });
 });
 
-// Gallery
-router.get("/gallery", async (req, res) => {
-  const result = await pool.query(
-    "SELECT * FROM media ORDER BY created_at DESC"
-  );
-
-  res.render("public/listing", {
-    title: "Photo Gallery",
-    posts: [],
-    gallery: result.rows
-  });
-});
-
-// Search engine files
-router.get("/robots.txt", (req, res) => {
-  res.type("text/plain").send(
-    "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin/\nSitemap: " +
-    (process.env.SITE_URL || "https://example.com") +
-    "/sitemap.xml"
-  );
-});
-
-router.get("/sitemap.xml", async (req, res) => {
-  const base = (process.env.SITE_URL || "").replace(/\/$/, "");
-
-  if (!base.startsWith("https://")) {
-    return res.status(503).send("Website domain not configured.");
+// Education
+router.get("/education", async (req, res, next) => {
+  try {
+    await renderListing(res, "Education", "education");
+  } catch (error) {
+    next(error);
   }
+});
 
-  const posts = await pool.query(
-    `SELECT slug, updated_at FROM posts
-     WHERE status='published'`
-  );
+// Achievements
+router.get("/achievements", async (req, res, next) => {
+  try {
+    await renderListing(res, "Achievements", "achievement");
+  } catch (error) {
+    next(error);
+  }
+});
 
-  const pages = [
-    "",
-    "/about",
-    "/history",
-    "/education",
-    "/achievements",
-    "/projects",
-    "/updates",
-    "/gallery",
-    "/contact"
-  ];
+// Projects
+router.get("/projects", async (req, res, next) => {
+  try {
+    await renderListing(res, "My Projects", "project");
+  } catch (error) {
+    next(error);
+  }
+});
 
-  const urls = pages.map(page =>
-    `<url><loc>${base}${page}</loc></url>`
-  );
+// Latest updates
+router.get("/updates", async (req, res, next) => {
+  try {
+    await renderListing(res, "Latest Updates", "update");
+  } catch (error) {
+    next(error);
+  }
+});
 
-  for (const post of posts.rows) {
-    urls.push(
-      `<url><loc>${base}/posts/${encodeURIComponent(post.slug)}</loc></url>`
+// Individual published post
+router.get("/posts/:slug", async (req, res, next) => {
+  try {
+    const result = await pool.query(
+      `SELECT * FROM posts
+       WHERE slug = $1 AND status = 'published'`,
+      [req.params.slug]
     );
-  }
 
-  res.type("application/xml").send(
-    `<?xml version="1.0" encoding="UTF-8"?>
-    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-      ${urls.join("")}
-    </urlset>`
+    if (!result.rows.length) {
+      return res.status(404).send("Article not found.");
+    }
+
+    res.render("public/detail", {
+      post: result.rows[0]
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Photo gallery
+router.get("/gallery", async (req, res, next) => {
+  try {
+    const result = await pool.query(
+      "SELECT * FROM media ORDER BY created_at DESC"
+    );
+
+    res.render("public/listing", {
+      title: "Photo Gallery",
+      posts: [],
+      gallery: result.rows
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Search engine instructions
+router.get("/robots.txt", (req, res) => {
+  const siteUrl = (
+    process.env.SITE_URL || "https://innocent-wiz-web-3.onrender.com"
+  ).replace(/\/$/, "");
+
+  res.type("text/plain").send(
+    "User-agent: *\n" +
+    "Allow: /\n" +
+    "Disallow: /admin\n" +
+    "Disallow: /admin/\n" +
+    "Sitemap: " + siteUrl + "/sitemap.xml"
   );
+});
+
+// Sitemap
+router.get("/sitemap.xml", async (req, res, next) => {
+  try {
+    const base = (process.env.SITE_URL || "").replace(/\/$/, "");
+
+    if (!base.startsWith("https://")) {
+      return res.status(503).send("Website domain not configured.");
+    }
+
+    const posts = await pool.query(
+      `SELECT slug, updated_at FROM posts
+       WHERE status = 'published'`
+    );
+
+    const pages = [
+      "",
+      "/about",
+      "/history",
+      "/education",
+      "/achievements",
+      "/projects",
+      "/updates",
+      "/gallery",
+      "/contact"
+    ];
+
+    const urls = pages.map(page =>
+      `<url><loc>${base}${page}</loc></url>`
+    );
+
+    for (const post of posts.rows) {
+      urls.push(
+        `<url><loc>${base}/posts/${encodeURIComponent(post.slug)}</loc></url>`
+      );
+    }
+
+    res.type("application/xml").send(
+      `<?xml version="1.0" encoding="UTF-8"?>
+       <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+         ${urls.join("")}
+       </urlset>`
+    );
+  } catch (error) {
+    next(error);
+  }
 });
 
 module.exports = router;
