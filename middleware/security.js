@@ -14,7 +14,9 @@ function verifyCsrf(req, res, next) {
       Buffer.from(stored)
     )
   ) {
-    return res.status(403).send("Invalid security token. Refresh the page and try again.");
+    return res.status(403).send(
+      "Invalid security token. Refresh the page and try again."
+    );
   }
 
   next();
@@ -22,7 +24,7 @@ function verifyCsrf(req, res, next) {
 
 function security(req, res, next) {
   if (!req.session) {
-    return res.status(500).send("Session is not available.");
+    return res.status(500).send("Session unavailable.");
   }
 
   if (!req.session.csrfToken) {
@@ -35,7 +37,7 @@ function security(req, res, next) {
     return next();
   }
 
-  // Multer must read multipart form fields before CSRF validation.
+  // Multipart requests are checked after Multer.
   if (req.is("multipart/form-data")) {
     return next();
   }
