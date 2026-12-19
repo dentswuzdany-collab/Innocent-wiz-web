@@ -20,6 +20,7 @@ const categories = [
   "update"
 ];
 
+// Image upload configuration
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -27,22 +28,33 @@ const upload = multer({
     files: 1
   },
   fileFilter(req, file, cb) {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
-      return cb(new Error("Only JPG, PNG and WEBP images are allowed."));
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.mimetype)) {
+      return cb(
+        new Error("Only JPG, PNG and WEBP images are allowed.")
+      );
     }
 
     cb(null, true);
   }
 });
 
+// Cloudinary configuration
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
+// Generate URL-friendly content slugs
 function slugify(value) {
-  return value.toLowerCase()
+  return value
+    .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
@@ -50,33 +62,70 @@ function slugify(value) {
     .slice(0, 180);
 }
 
+// Upload image to Cloudinary
 function uploadImage(buffer) {
   return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream({
-      folder: "innocent-website",
-      resource_type: "image"
-    }, (error, result) => {
-      if (error) {
-        reject(error);
-      } else {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "innocent-website",
+        resource_type: "image"
+      },
+      (error, result) => {
+        if (error) {
+          return reject(error);
+        }
+
         resolve(result);
       }
-    });
+    );
 
     Readable.from(buffer).pipe(stream);
   });
 }
 
-// Protect all administrator routes.
+// Validate post fields
+function validatePost(body) {
+  const title = String(body.title || "").trim();
+  const content = String(body.content || "").trim();
+  const category = String(body.category || "");
+  const status =
+    body.status === "published" ? "published" : "draft";
+
+  if (!title || title.length > 255) {
+    throw new Error("Enter a valid content title.");
+  }
+
+  if (!content) {
+    throw new Error("Content description cannot be empty.");
+  }
+
+  if (!categories.includes(category)) {
+    throw new Error("Select a valid content category.");
+  }
+
+  return { title, content, category, status };
+}
+
+// Protect administrator routes
 router.use(requireAdmin);
 
+
+// =====================================================
 // DASHBOARD
+// =====================================================
+
 router.get("/dashboard", async (req, res, next) => {
   try {
     const [posts, messages, media] = await Promise.all([
-      pool.query("SELECT COUNT(*)::int AS total FROM posts"),
-      pool.query("SELECT COUNT(*)::int AS total FROM messages WHERE is_read = FALSE"),
-      pool.query("SELECT COUNT(*)::int AS total FROM media")
+      pool.query(
+        "SELECT COUNT(*)::int AS total FROM posts"
+      ),
+      pool.query(
+        "SELECT COUNT(*)::int AS total FROM messages WHERE is_read = FALSE"
+      ),
+      pool.query(
+        "SELECT COUNT(*)::int AS total FROM media"
+      )
     ]);
 
     res.render("admin/dashboard", {
@@ -90,7 +139,12 @@ router.get("/dashboard", async (req, res, next) => {
   }
 });
 
-// LIST CONTENT
+
+// =====================================================
+// CONTENT MANAGEMENT
+// =====================================================
+
+// List content
 router.get("/posts", async (req, res, next) => {
   try {
     const result = await pool.query(
@@ -106,7 +160,7 @@ router.get("/posts", async (req, res, next) => {
   }
 });
 
-// NEW CONTENT FORM
+// Display new content form
 router.get("/posts/new", (req, res) => {
   res.render("admin/post-form", {
     post: null,
@@ -114,53 +168,82 @@ router.get("/posts/new", (req, res) => {
   });
 });
 
-// CREATE CONTENT
-// Multer processes the multipart form before CSRF verification.
+// Create new content
 router.post(
   "/posts",
   upload.single("image"),
   verifyCsrf,
   async (req, res, next) => {
     try {
-      const title = String(req.body.title || "").trim();
-      const content = String(req.body.content || "").trim();
-      const category = String(req.body.category || "");
-      const status = req.body.status === "published" ? "published" : "draft";
-
-      if (
-        !title ||
-        title.length > 255 ||
-        !content ||
-        !categories.includes(category)
-      ) {
-        return res.status(400).send("Please complete all required fields correctly.");
-      }
+      const {
+        title,
+        content,
+        category,
+        status
+      } = validatePost(req.body);
 
       let imageUrl = null;
 
+      // Upload optional photograph
       if (req.file) {
         const uploaded = await uploadImage(req.file.buffer);
+
         imageUrl = uploaded.secure_url;
 
         await pool.query(
-          `INSERT INTO media (url, public_id, description)
+          `INSERT INTO media
+           (url, public_id, description)
            VALUES ($1, $2, $3)`,
-          [uploaded.secure_url, uploaded.public_id, title]
+          [
+            uploaded.secure_url,
+            uploaded.public_id,
+            title
+          ]
         );
       }
 
-      const slug = (slugify(title) || "post") + "-" +
+      const slug =
+        (slugify(title) || "post") +
+        "-" +
         crypto.randomBytes(3).toString("hex");
+
+      // Use a separate Boolean parameter for publication.
+      // This prevents PostgreSQL parameter type conflicts.
+      const isPublished = status === "published";
 
       await pool.query(
         `INSERT INTO posts
-         (title, slug, category, content, image_url, status, published_at)
-         VALUES ($1, $2, $3, $4, $5, $6,
-         CASE WHEN $6 = 'published' THEN NOW() ELSE NULL END)`,
-        [title, slug, category, content, imageUrl, status]
+         (
+           title,
+           slug,
+           category,
+           content,
+           image_url,
+           status,
+           published_at
+         )
+         VALUES (
+           $1,
+           $2,
+           $3,
+           $4,
+           $5,
+           $6,
+           CASE WHEN $7::boolean THEN NOW() ELSE NULL END
+         )`,
+        [
+          title,
+          slug,
+          category,
+          content,
+          imageUrl,
+          status,
+          isPublished
+        ]
       );
 
       res.redirect("/admin/posts");
+
     } catch (error) {
       console.error("Create content error:", error);
       next(error);
@@ -168,7 +251,8 @@ router.post(
   }
 );
 
-// EDIT CONTENT FORM
+
+// Display edit form
 router.get("/posts/:id/edit", async (req, res, next) => {
   try {
     const result = await pool.query(
@@ -184,12 +268,14 @@ router.get("/posts/:id/edit", async (req, res, next) => {
       post: result.rows[0],
       categories
     });
+
   } catch (error) {
     next(error);
   }
 });
 
-// UPDATE CONTENT
+
+// Update existing content
 router.post(
   "/posts/:id/edit",
   upload.single("image"),
@@ -206,50 +292,64 @@ router.post(
       }
 
       const oldPost = result.rows[0];
-      const title = String(req.body.title || "").trim();
-      const content = String(req.body.content || "").trim();
-      const category = String(req.body.category || "");
-      const status = req.body.status === "published" ? "published" : "draft";
 
-      if (
-        !title ||
-        title.length > 255 ||
-        !content ||
-        !categories.includes(category)
-      ) {
-        return res.status(400).send("Invalid content information.");
-      }
+      const {
+        title,
+        content,
+        category,
+        status
+      } = validatePost(req.body);
 
       let imageUrl = oldPost.image_url;
 
+      // Replace image only when a new one is supplied
       if (req.file) {
         const uploaded = await uploadImage(req.file.buffer);
+
         imageUrl = uploaded.secure_url;
 
         await pool.query(
-          `INSERT INTO media (url, public_id, description)
+          `INSERT INTO media
+           (url, public_id, description)
            VALUES ($1, $2, $3)`,
-          [uploaded.secure_url, uploaded.public_id, title]
+          [
+            uploaded.secure_url,
+            uploaded.public_id,
+            title
+          ]
         );
       }
 
+      const isPublished = status === "published";
+
       await pool.query(
-        `UPDATE posts SET
-         title = $1,
-         content = $2,
-         category = $3,
-         image_url = $4,
-         status = $5,
-         published_at = CASE
-           WHEN $5 = 'published' THEN COALESCE(published_at, NOW())
-           ELSE NULL
-         END,
-         updated_at = NOW()
+        `UPDATE posts
+         SET
+           title = $1,
+           content = $2,
+           category = $3,
+           image_url = $4,
+           status = $5,
+           published_at = CASE
+             WHEN $7::boolean
+             THEN COALESCE(published_at, NOW())
+             ELSE NULL
+           END,
+           updated_at = NOW()
          WHERE id = $6`,
-        [title, content, category, imageUrl, status, req.params.id]
+        [
+          title,
+          content,
+          category,
+          imageUrl,
+          status,
+          req.params.id,
+          isPublished
+        ]
       );
 
       res.redirect("/admin/posts");
+
     } catch (error) {
       console.error("Update content error:", error);
       next(error);
@@ -257,7 +357,8 @@ router.post(
   }
 );
 
-// DELETE CONTENT
+
+// Delete content
 router.post("/posts/:id/delete", async (req, res, next) => {
   try {
     await pool.query(
@@ -266,15 +367,23 @@ router.post("/posts/:id/delete", async (req, res, next) => {
     );
 
     res.redirect("/admin/posts");
+
   } catch (error) {
     next(error);
   }
 });
 
+
+// =====================================================
 // PROFILE MANAGEMENT
+// =====================================================
+
 router.get("/profile", async (req, res, next) => {
   try {
-    const result = await pool.query("SELECT * FROM settings");
+    const result = await pool.query(
+      "SELECT * FROM settings"
+    );
+
     const profile = {};
 
     result.rows.forEach(row => {
@@ -282,6 +391,7 @@ router.get("/profile", async (req, res, next) => {
     });
 
     res.render("admin/profile", { profile });
+
   } catch (error) {
     next(error);
   }
@@ -307,21 +417,28 @@ router.post("/profile", async (req, res, next) => {
       const value = String(req.body[field] || "").trim();
 
       await pool.query(
-        `INSERT INTO settings (setting_key, setting_value)
+        `INSERT INTO settings
+         (setting_key, setting_value)
          VALUES ($1, $2)
          ON CONFLICT (setting_key)
-         DO UPDATE SET setting_value = EXCLUDED.setting_value`,
+         DO UPDATE SET
+         setting_value = EXCLUDED.setting_value`,
         [field, value]
       );
     }
 
     res.redirect("/admin/profile");
+
   } catch (error) {
     next(error);
   }
 });
 
+
+// =====================================================
 // VISITOR MESSAGES
+// =====================================================
+
 router.get("/messages", async (req, res, next) => {
   try {
     const result = await pool.query(
@@ -331,6 +448,7 @@ router.get("/messages", async (req, res, next) => {
     res.render("admin/messages", {
       messages: result.rows
     });
+
   } catch (error) {
     next(error);
   }
@@ -344,6 +462,7 @@ router.post("/messages/:id/read", async (req, res, next) => {
     );
 
     res.redirect("/admin/messages");
+
   } catch (error) {
     next(error);
   }
@@ -357,12 +476,18 @@ router.post("/messages/:id/delete", async (req, res, next) => {
     );
 
     res.redirect("/admin/messages");
+
   } catch (error) {
     next(error);
   }
 });
 
+
+// =====================================================
 // GALLERY MANAGEMENT
+// =====================================================
+
+// Display photographs
 router.get("/gallery", async (req, res, next) => {
   try {
     const result = await pool.query(
@@ -372,12 +497,14 @@ router.get("/gallery", async (req, res, next) => {
     res.render("admin/gallery", {
       media: result.rows
     });
+
   } catch (error) {
     next(error);
   }
 });
 
-// UPLOAD PHOTOGRAPH
+
+// Upload photograph
 router.post(
   "/gallery",
   upload.single("image"),
@@ -391,7 +518,8 @@ router.post(
       const uploaded = await uploadImage(req.file.buffer);
 
       await pool.query(
-        `INSERT INTO media (url, public_id, description)
+        `INSERT INTO media
+         (url, public_id, description)
          VALUES ($1, $2, $3)`,
         [
           uploaded.secure_url,
@@ -401,6 +529,7 @@ router.post(
       );
 
       res.redirect("/admin/gallery");
+
     } catch (error) {
       console.error("Gallery upload error:", error);
       next(error);
@@ -408,7 +537,8 @@ router.post(
   }
 );
 
-// DELETE PHOTOGRAPH
+
+// Delete photograph
 router.post("/gallery/:id/delete", async (req, res, next) => {
   try {
     const imageId = req.params.id;
@@ -428,6 +558,7 @@ router.post("/gallery/:id/delete", async (req, res, next) => {
 
     const image = result.rows[0];
 
+    // Prevent deleting images used by existing posts
     const postCheck = await pool.query(
       "SELECT id FROM posts WHERE image_url = $1 LIMIT 1",
       [image.url]
@@ -435,10 +566,11 @@ router.post("/gallery/:id/delete", async (req, res, next) => {
 
     if (postCheck.rows.length) {
       return res.status(409).send(
-        "This photograph is being used by a post. Change or remove the post image before deleting it."
+        "This photograph is being used by a post. Change or remove the post image first."
       );
     }
 
+    // Delete from Cloudinary
     if (image.public_id) {
       const cloudResult = await cloudinary.uploader.destroy(
         image.public_id,
@@ -450,24 +582,30 @@ router.post("/gallery/:id/delete", async (req, res, next) => {
         cloudResult.result !== "not found"
       ) {
         return res.status(500).send(
-          "Cloudinary could not delete the photograph. The gallery record has been kept."
+          "Cloudinary could not delete the photograph."
         );
       }
     }
 
+    // Delete database record
     await pool.query(
       "DELETE FROM media WHERE id = $1",
       [imageId]
     );
 
     res.redirect("/admin/gallery");
+
   } catch (error) {
     console.error("Gallery deletion error:", error);
     next(error);
   }
 });
 
+
+// =====================================================
 // ADMINISTRATOR PASSWORD
+// =====================================================
+
 router.get("/password", (req, res) => {
   res.render("admin/password");
 });
@@ -475,11 +613,14 @@ router.get("/password", (req, res) => {
 router.post("/change-password", async (req, res, next) => {
   try {
     const current = String(req.body.currentPassword || "");
-    const nextPassword = String(req.body.newPassword || "");
+    const newPassword = String(req.body.newPassword || "");
 
-    if (nextPassword.length < 12 || nextPassword.length > 72) {
+    if (
+      newPassword.length < 12 ||
+      newPassword.length > 72
+    ) {
       return res.status(400).send(
-        "New password must be 12 to 72 characters."
+        "New password must be between 12 and 72 characters."
       );
     }
 
@@ -490,19 +631,27 @@ router.post("/change-password", async (req, res, next) => {
 
     if (
       !result.rows.length ||
-      !(await bcrypt.compare(current, result.rows[0].password_hash))
+      !(await bcrypt.compare(
+        current,
+        result.rows[0].password_hash
+      ))
     ) {
-      return res.status(403).send("Current password is incorrect.");
+      return res.status(403).send(
+        "Current password is incorrect."
+      );
     }
 
-    const hash = await bcrypt.hash(nextPassword, 12);
+    const hash = await bcrypt.hash(newPassword, 12);
 
     await pool.query(
       "UPDATE admins SET password_hash = $1 WHERE id = $2",
       [hash, req.session.adminId]
     );
 
-    req.session.destroy(() => res.redirect("/admin/login"));
+    req.session.destroy(() => {
+      res.redirect("/admin/login");
+    });
+
   } catch (error) {
     next(error);
   }
