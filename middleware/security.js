@@ -1,50 +1,34 @@
 
 const crypto = require("crypto");
 
-function verifyCsrf(req, res, next) {
-  const submitted = req.body && req.body._csrf;
-  const stored = req.session && req.session.csrfToken;
-
-  if (
-    typeof submitted !== "string" ||
-    typeof stored !== "string" ||
-    submitted.length !== stored.length ||
-    !crypto.timingSafeEqual(
-      Buffer.from(submitted),
-      Buffer.from(stored)
-    )
-  ) {
-    return res.status(403).send(
-      "Invalid security token. Refresh the page and try again."
-    );
-  }
-
-  next();
-}
-
 function security(req, res, next) {
-  if (!req.session) {
-    return res.status(500).send("Session unavailable.");
-  }
-
   if (!req.session.csrfToken) {
     req.session.csrfToken = crypto.randomBytes(32).toString("hex");
   }
 
   res.locals.csrfToken = req.session.csrfToken;
 
-  if (req.method !== "POST") {
-    return next();
+  if (req.method === "POST") {
+    const submitted =
+      req.get("x-csrf-token") ||
+      (req.body && req.body._csrf);
+
+    const stored = req.session.csrfToken;
+
+    if (
+      typeof submitted !== "string" ||
+      typeof stored !== "string" ||
+      submitted.length !== stored.length ||
+      !crypto.timingSafeEqual(
+        Buffer.from(submitted),
+        Buffer.from(stored)
+      )
+    ) {
+      return res.status(403).send("Invalid security token.");
+    }
   }
 
-  // Multipart requests are checked after Multer.
-  if (req.is("multipart/form-data")) {
-    return next();
-  }
-
-  return verifyCsrf(req, res, next);
+  next();
 }
-
-security.verifyCsrf = verifyCsrf;
 
 module.exports = security;
