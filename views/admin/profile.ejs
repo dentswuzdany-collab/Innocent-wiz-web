@@ -2,60 +2,215 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>Manage Personal Profile</title>
-<link rel="stylesheet" href="/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Manage Personal Profile</title>
+  <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    .profile-photo-box {
+      background: #f5f1ff;
+      border: 2px dashed #8b5cf6;
+      border-radius: 14px;
+      padding: 25px;
+      text-align: center;
+      margin: 20px 0 30px;
+    }
+
+    .profile-photo-preview {
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 6px solid white;
+      box-shadow: 0 8px 25px rgba(108,60,233,.2);
+      margin: 10px auto 20px;
+      display: block;
+      background: #eee8ff;
+    }
+
+    .upload-label {
+      display: inline-block;
+      background: linear-gradient(110deg,#08b8b0,#7044d8);
+      color: white !important;
+      padding: 12px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .upload-label input {
+      display: none;
+    }
+
+    .upload-status {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .profile-section-title {
+      color: #7044d8;
+      margin-top: 35px;
+      border-bottom: 2px solid #eee8ff;
+      padding-bottom: 10px;
+    }
+  </style>
 </head>
+
 <body class="admin-body">
+
 <main class="admin-container">
-  <a href="/admin/dashboard">← Dashboard</a>
+
+  <a href="/admin/dashboard">← Back to Dashboard</a>
+
   <h1>Manage Personal Profile</h1>
 
-  <form class="admin-form" action="/admin/profile" method="POST">
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <h2 class="profile-section-title">Your Profile Photograph</h2>
+
+  <div class="profile-photo-box">
+
+    <% if (profile.profile_image) { %>
+
+      <img
+        id="profilePreview"
+        class="profile-photo-preview"
+        src="<%= profile.profile_image %>"
+        alt="Current profile photograph">
+
+    <% } else { %>
+
+      <div
+        id="profilePreviewPlaceholder"
+        class="profile-photo-preview"
+        style="display:flex;align-items:center;justify-content:center;font-size:45px;font-weight:bold;color:#7044d8;">
+        OI
+      </div>
+
+      <img
+        id="profilePreview"
+        class="profile-photo-preview"
+        src=""
+        alt="New profile photograph"
+        style="display:none;">
+
+    <% } %>
+
+    <form
+      id="profileImageForm"
+      action="/admin/profile/image"
+      method="POST"
+      enctype="multipart/form-data">
+
+      <input
+        type="hidden"
+        name="_csrf"
+        value="<%= csrfToken %>">
+
+      <label class="upload-label">
+        Choose Photograph
+        <input
+          type="file"
+          name="profile_image"
+          id="profileImageInput"
+          accept="image/jpeg,image/png,image/webp"
+          required>
+      </label>
+
+      <p>Choose a JPG, PNG or WEBP photograph from your phone.</p>
+      <p>Maximum file size: 5 MB.</p>
+
+      <div id="uploadStatus" class="upload-status"></div>
+
+      <button
+        type="submit"
+        id="uploadButton"
+        class="button-primary"
+        style="margin-top:15px;">
+        Upload Profile Picture
+      </button>
+
+    </form>
+
+  </div>
+
+
+  <h2 class="profile-section-title">Personal Information</h2>
+
+  <form
+    class="admin-form"
+    action="/admin/profile"
+    method="POST">
+
+    <input
+      type="hidden"
+      name="_csrf"
+      value="<%= csrfToken %>">
 
     <label>Website Name</label>
-    <input name="site_name" value="<%= profile.site_name || '' %>"
+    <input
+      name="site_name"
+      value="<%= profile.site_name || '' %>"
       maxlength="150">
 
     <label>Your Full Name</label>
-    <input name="full_name" value="<%= profile.full_name || '' %>"
+    <input
+      name="full_name"
+      value="<%= profile.full_name || '' %>"
       maxlength="150">
 
     <label>Professional Tagline</label>
-    <input name="tagline" value="<%= profile.tagline || '' %>"
+    <input
+      name="tagline"
+      value="<%= profile.tagline || '' %>"
       maxlength="255">
 
     <label>Biography</label>
     <textarea name="biography" rows="12"><%= profile.biography || '' %></textarea>
 
     <label>Professional Email</label>
-    <input type="email" name="email" value="<%= profile.email || '' %>">
+    <input
+      type="email"
+      name="email"
+      value="<%= profile.email || '' %>">
 
     <label>Telephone</label>
-    <input name="phone" value="<%= profile.phone || '' %>">
+    <input
+      name="phone"
+      value="<%= profile.phone || '' %>">
 
     <label>Location</label>
-    <input name="location" value="<%= profile.location || '' %>">
+    <input
+      name="location"
+      value="<%= profile.location || '' %>">
 
     <label>Facebook URL</label>
-    <input type="url" name="facebook" value="<%= profile.facebook || '' %>">
+    <input
+      type="url"
+      name="facebook"
+      value="<%= profile.facebook || '' %>">
 
     <label>Instagram URL</label>
-    <input type="url" name="instagram" value="<%= profile.instagram || '' %>">
+    <input
+      type="url"
+      name="instagram"
+      value="<%= profile.instagram || '' %>">
 
     <label>LinkedIn URL</label>
-    <input type="url" name="linkedin" value="<%= profile.linkedin || '' %>">
+    <input
+      type="url"
+      name="linkedin"
+      value="<%= profile.linkedin || '' %>">
 
-    <label>Profile Image URL</label>
-    <input type="url" name="profile_image"
-      value="<%= profile.profile_image || '' %>"
-      placeholder="Cloudinary image URL">
+    <button class="button-primary" type="submit">
+      Save Profile Information
+    </button>
 
-    <button class="button-primary">Save Profile</button>
   </form>
+
 </main>
+
+<script src="/js/profile-upload.js" defer></script>
+
 </body>
 </html>
