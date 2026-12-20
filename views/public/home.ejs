@@ -3,49 +3,73 @@
 
 <main>
 
-  <!-- HERO SECTION -->
   <section class="hero">
 
-    <% if (profile.profile_image) { %>
-      <img
-        class="hero-image"
-        src="<%= profile.profile_image %>"
-        alt="Portrait of <%= profile.full_name || 'Innocent' %>">
-    <% } %>
+    <div class="hero-layout">
 
-    <p class="eyebrow">WELCOME TO MY OFFICIAL WEBSITE</p>
+      <div class="hero-copy">
 
-    <h1><%= profile.full_name || 'INNOCENT' %></h1>
+        <p class="eyebrow">WELCOME TO MY OFFICIAL WEBSITE</p>
 
-    <h2><%= profile.tagline || 'My Journey. My Vision. My Achievements.' %></h2>
+        <h1><%= profile.full_name || 'INNOCENT' %></h1>
 
-    <p>
-      <%= profile.biography || 'Welcome to my official website. Explore my personal background, educational journey, achievements, projects and professional activities.' %>
-    </p>
+        <h2>
+          <%= profile.tagline || 'My Journey. My Vision. My Achievements.' %>
+        </h2>
 
-    <div class="hero-actions">
-      <a href="/about" class="button-primary">
-        Discover My Story
-      </a>
+        <p>
+          <%= profile.biography || 'Welcome to my official website. Explore my personal background, education, achievements, projects and professional activities.' %>
+        </p>
 
-      <a href="/contact" class="button-outline">
-        Contact Me
-      </a>
+        <div class="hero-actions">
+          <a href="/about" class="button-primary">
+            Discover My Story
+          </a>
+
+          <a href="/contact" class="button-outline">
+            Contact Me
+          </a>
+        </div>
+
+      </div>
+
+      <div class="hero-visual">
+
+        <% if (profile.profile_image) { %>
+
+          <img
+            class="hero-image"
+            src="<%= profile.profile_image %>"
+            alt="Portrait of <%= profile.full_name || 'Innocent' %>">
+
+        <% } else { %>
+
+          <div class="profile-fallback" aria-label="Profile image placeholder">
+            OI
+          </div>
+
+        <% } %>
+
+      </div>
+
     </div>
 
   </section>
 
 
-  <!-- PERSONAL JOURNEY -->
   <section class="section">
 
     <div class="section-heading">
+
       <p class="eyebrow">GET TO KNOW ME</p>
+
       <h2>My Professional Journey</h2>
+
       <p>
         Explore the experiences, knowledge and accomplishments
         that continue to shape my journey.
       </p>
+
     </div>
 
     <div class="feature-grid">
@@ -61,24 +85,21 @@
       <a class="feature-card" href="/education">
         <h3>Education</h3>
         <p>
-          Explore my academic journey, educational
-          background and areas of learning.
+          Explore my academic journey and educational background.
         </p>
       </a>
 
       <a class="feature-card" href="/achievements">
         <h3>Achievements</h3>
         <p>
-          Discover important milestones, accomplishments
-          and progress throughout my journey.
+          Discover important milestones and accomplishments.
         </p>
       </a>
 
       <a class="feature-card" href="/projects">
         <h3>Projects and Innovations</h3>
         <p>
-          Explore my ideas, practical projects,
-          innovations and professional interests.
+          Explore my ideas, practical projects and innovations.
         </p>
       </a>
 
@@ -87,16 +108,19 @@
   </section>
 
 
-  <!-- LATEST UPDATES -->
   <section class="section">
 
     <div class="section-heading">
+
       <p class="eyebrow">NEWS AND ACTIVITIES</p>
+
       <h2>Latest Updates</h2>
+
       <p>
         Stay informed about my latest activities,
         developments, projects and announcements.
       </p>
+
     </div>
 
     <div class="content-grid">
@@ -143,8 +167,8 @@
         <div class="feature-card">
           <h3>New Updates Coming Soon</h3>
           <p>
-            New activities, announcements and developments
-            will appear here whenever they are published.
+            New activities and announcements will appear here
+            whenever they are published.
           </p>
         </div>
 
@@ -161,7 +185,6 @@
   </section>
 
 
-  <!-- CONTACT SECTION -->
   <section class="contact-banner">
 
     <p class="eyebrow">LET'S CONNECT</p>
