@@ -376,53 +376,85 @@ router.post("/posts/:id/delete", async (req, res, next) => {
 
 // =====================================================
 // PROFILE MANAGEMENT
-// =====================================================
+// ===================================================
+// Display profile settings.
+router.get("/profile", async (req, res) => {
+  const result = await pool.query("SELECT * FROM settings");
+  const profile = {};
 
-router.get("/profile", async (req, res, next) => {
-  try {
-    const result = await pool.query(
-      "SELECT * FROM settings"
-    );
+  result.rows.forEach(row => {
+    profile[row.setting_key] = row.setting_value;
+  });
 
-    const profile = {};
-
-    result.rows.forEach(row => {
-      profile[row.setting_key] = row.setting_value;
-    });
-
-    res.render("admin/profile", { profile });
-
-  } catch (error) {
-    next(error);
-  }
+  res.render("admin/profile", { profile });
 });
 
-router.post("/profile", async (req, res, next) => {
-  try {
-    const fields = [
-      "site_name",
-      "full_name",
-      "tagline",
-      "biography",
-      "email",
-      "phone",
-      "location",
-      "facebook",
-      "instagram",
-      "linkedin",
-      "profile_image"
-    ];
 
+// UPLOAD PROFILE PICTURE DIRECTLY FROM DEVICE.
+router.post(
+  "/profile/image",
+  upload.single("profile_image"),
+  async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: "Please select a photograph."
+        });
+      }
+
+      const uploaded = await uploadImage(req.file.buffer);
+
+      await pool.query(
+        `INSERT INTO settings (setting_key, setting_value)
+         VALUES ('profile_image', $1)
+         ON CONFLICT (setting_key)
+         DO UPDATE SET setting_value = EXCLUDED.setting_value`,
+        [uploaded.secure_url]
+      );
+
+      res.json({
+        success: true,
+        message: "Profile picture uploaded successfully.",
+        imageUrl: uploaded.secure_url
+      });
+
+    } catch (error) {
+      console.error("Profile image upload error:", error);
+
+      res.status(500).json({
+        success: false,
+        message: "Unable to upload profile picture. Check Cloudinary configuration."
+      });
+    }
+  }
+);
+
+
+// SAVE OTHER PROFILE INFORMATION.
+router.post("/profile", async (req, res) => {
+  const fields = [
+    "site_name",
+    "full_name",
+    "tagline",
+    "biography",
+    "email",
+    "phone",
+    "location",
+    "facebook",
+    "instagram",
+    "linkedin"
+  ];
+
+  try {
     for (const field of fields) {
       const value = String(req.body[field] || "").trim();
 
       await pool.query(
-        `INSERT INTO settings
-         (setting_key, setting_value)
+        `INSERT INTO settings (setting_key, setting_value)
          VALUES ($1, $2)
          ON CONFLICT (setting_key)
-         DO UPDATE SET
-         setting_value = EXCLUDED.setting_value`,
+         DO UPDATE SET setting_value = EXCLUDED.setting_value`,
         [field, value]
       );
     }
@@ -430,12 +462,11 @@ router.post("/profile", async (req, res, next) => {
     res.redirect("/admin/profile");
 
   } catch (error) {
-    next(error);
+    console.error("Profile update error:", error);
+    res.status(500).send("Unable to save profile information.");
   }
 });
-
-
-// =====================================================
+ =====================================================
 // VISITOR MESSAGES
 // =====================================================
 
