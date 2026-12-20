@@ -2,87 +2,183 @@
 <%- include('../partials/header', { title: (profile.full_name || 'Innocent') + ' | Official Website' }) %>
 
 <main>
+
+  <!-- HERO SECTION -->
   <section class="hero">
+
     <% if (profile.profile_image) { %>
-      <img class="hero-image"
+      <img
+        class="hero-image"
         src="<%= profile.profile_image %>"
         alt="Portrait of <%= profile.full_name || 'Innocent' %>">
     <% } %>
 
     <p class="eyebrow">WELCOME TO MY OFFICIAL WEBSITE</p>
 
-    <h1>
-      <%= profile.full_name || 'INNOCENT' %>
-    </h1>
+    <h1><%= profile.full_name || 'INNOCENT' %></h1>
 
     <h2><%= profile.tagline || 'My Journey. My Vision. My Achievements.' %></h2>
 
     <p>
-      <%= profile.biography || 'Explore my personal background, educational journey, achievements, projects and professional activities.' %>
+      <%= profile.biography || 'Welcome to my official website. Explore my personal background, educational journey, achievements, projects and professional activities.' %>
     </p>
 
     <div class="hero-actions">
-      <a href="/about" class="button-primary">Discover My Story</a>
-      <a href="/contact" class="button-outline">Contact Me</a>
+      <a href="/about" class="button-primary">
+        Discover My Story
+      </a>
+
+      <a href="/contact" class="button-outline">
+        Contact Me
+      </a>
     </div>
+
   </section>
 
+
+  <!-- PERSONAL JOURNEY -->
   <section class="section">
+
     <div class="section-heading">
       <p class="eyebrow">GET TO KNOW ME</p>
       <h2>My Professional Journey</h2>
+      <p>
+        Explore the experiences, knowledge and accomplishments
+        that continue to shape my journey.
+      </p>
     </div>
 
     <div class="feature-grid">
+
       <a class="feature-card" href="/history">
         <h3>My History</h3>
-        <p>Discover my personal journey and experiences.</p>
+        <p>
+          Discover my personal background, experiences
+          and the journey that has shaped who I am.
+        </p>
       </a>
+
       <a class="feature-card" href="/education">
         <h3>Education</h3>
-        <p>Explore my academic background.</p>
+        <p>
+          Explore my academic journey, educational
+          background and areas of learning.
+        </p>
       </a>
+
       <a class="feature-card" href="/achievements">
         <h3>Achievements</h3>
-        <p>Discover my accomplishments.</p>
+        <p>
+          Discover important milestones, accomplishments
+          and progress throughout my journey.
+        </p>
       </a>
+
       <a class="feature-card" href="/projects">
-        <h3>Projects</h3>
-        <p>Explore my ideas and professional work.</p>
+        <h3>Projects and Innovations</h3>
+        <p>
+          Explore my ideas, practical projects,
+          innovations and professional interests.
+        </p>
       </a>
+
     </div>
+
   </section>
 
+
+  <!-- LATEST UPDATES -->
   <section class="section">
+
     <div class="section-heading">
-      <p class="eyebrow">WHAT'S NEW</p>
+      <p class="eyebrow">NEWS AND ACTIVITIES</p>
       <h2>Latest Updates</h2>
+      <p>
+        Stay informed about my latest activities,
+        developments, projects and announcements.
+      </p>
     </div>
 
     <div class="content-grid">
-      <% posts.forEach(post => { %>
-        <article class="content-card">
-          <% if (post.image_url) { %>
-            <img src="<%= post.image_url %>" alt="<%= post.title %>">
-          <% } %>
-          <div class="card-body">
-            <span class="category"><%= post.category %></span>
-            <h3><%= post.title %></h3>
-            <p><%= post.content.slice(0, 150) %>...</p>
-            <a href="/posts/<%= encodeURIComponent(post.slug) %>">Read more</a>
-          </div>
-        </article>
-      <% }) %>
+
+      <% if (posts && posts.length > 0) { %>
+
+        <% posts.forEach(post => { %>
+
+          <article class="content-card">
+
+            <% if (post.image_url) { %>
+              <img
+                src="<%= post.image_url %>"
+                alt="<%= post.title %>"
+                loading="lazy">
+            <% } %>
+
+            <div class="card-body">
+
+              <% if (post.category) { %>
+                <span class="category">
+                  <%= post.category %>
+                </span>
+              <% } %>
+
+              <h3><%= post.title %></h3>
+
+              <p>
+                <%= post.content.slice(0, 150) %><%= post.content.length > 150 ? '...' : '' %>
+              </p>
+
+              <a href="/posts/<%= encodeURIComponent(post.slug) %>">
+                Read More →
+              </a>
+
+            </div>
+
+          </article>
+
+        <% }) %>
+
+      <% } else { %>
+
+        <div class="feature-card">
+          <h3>New Updates Coming Soon</h3>
+          <p>
+            New activities, announcements and developments
+            will appear here whenever they are published.
+          </p>
+        </div>
+
+      <% } %>
+
     </div>
 
-    <a href="/updates" class="button-outline">View All Updates</a>
+    <div style="text-align:center; margin-top:35px;">
+      <a href="/updates" class="button-primary">
+        Explore All Updates
+      </a>
+    </div>
+
   </section>
 
+
+  <!-- CONTACT SECTION -->
   <section class="contact-banner">
-    <h2>Let's Connect</h2>
-    <p>Have a question, opportunity or professional enquiry?</p>
-    <a href="/contact" class="button-primary">Get In Touch</a>
+
+    <p class="eyebrow">LET'S CONNECT</p>
+
+    <h2>Have an Idea or Opportunity?</h2>
+
+    <p>
+      I welcome questions, professional enquiries,
+      collaborations and opportunities to connect.
+    </p>
+
+    <a href="/contact" class="button-primary">
+      Get In Touch
+    </a>
+
   </section>
+
 </main>
 
 <%- include('../partials/footer') %>
